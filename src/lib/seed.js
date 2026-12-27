@@ -1,20 +1,24 @@
-import { deleteTrip, photosFor, putTrip, putTripsWithPhotos } from './db.js';
+import { deleteTrip, photosFor, putTripsWithPhotos } from './db.js';
 
 const KEY = 'sb:seeded';
 const OLDER = {
   'taj-3': [
     'A white marble mausoleum on the south bank of the Yamuna, built by the Mughal emperor Shah Jahan in memory of his wife Mumtaz Mahal.',
     'A white marble mausoleum on the south bank of the Yamuna in Agra, built by the Mughal emperor Shah Jahan in memory of his wife Mumtaz Mahal. Work began in 1632 and took around twenty years. The marble turns soft pink at dawn, bright white at noon and gold at sunset, and the gardens, gateway and mosque around it are laid out in near perfect symmetry. It is a UNESCO World Heritage Site and one of the New Seven Wonders of the World.',
+    'India’s capital, where Shah Jahan’s old walled city meets the wide avenues of New Delhi. India Gate stands at the end of Kartavya Path, a war memorial that fills with families and ice cream carts in the evening. The Red Fort and Chandni Chowk are across town, and the Taj Mahal in Agra is an easy day trip down the Yamuna Expressway.',
   ],
   'victoria-22': [
     'A marble hall built in memory of Queen Victoria and opened in 1921, now a museum in 64 acres of gardens on the Maidan.',
     'A marble hall on the Maidan in Kolkata, built in memory of Queen Victoria and opened in 1921. William Emerson designed it in a mix of British and Mughal styles, using the same Makrana marble as the Taj Mahal. Inside is a museum of paintings, sculptures and manuscripts from the colonial era, and outside are 64 acres of gardens, ponds and walkways. The bronze Angel of Victory on the dome turns with the wind.',
+    'The capital of West Bengal on the Hooghly, and India’s capital until 1911. The marble Victoria Memorial stands at the edge of the Maidan, and the steel Howrah Bridge carries the city across the river to Howrah station, one of the busiest in India. Trams still run, the College Street book market sprawls, and the sweets alone are worth the trip.',
   ],
   'jaipur-30': [
     'The Pink City, capital of Rajasthan. Amber Fort sits on the hill above Maota Lake, just outside the old city.',
     'The Pink City, capital of Rajasthan, founded in 1727 by Maharaja Sawai Jai Singh II and painted pink to welcome the Prince of Wales in 1876. The latticed windows of Hawa Mahal, the City Palace and the Jantar Mantar observatory all sit inside the old walled city. Amber Fort rises on the hill above Maota Lake just outside town, its courtyards and mirror work glowing in the evening light. The walled city is a UNESCO World Heritage Site.',
+    'The Pink City, capital of Rajasthan, founded in 1727 by Maharaja Sawai Jai Singh II and painted pink for the Prince of Wales in 1876. Hawa Mahal, the City Palace and the Jantar Mantar observatory sit inside the old walled city. Amber Fort rises on the hill above Maota Lake just outside town, its mirror work glowing in the evening light.',
   ],
 };
+const OLD_PHOTOS = { 'jaipur-30': 'jaipur-1,jaipur-2' };
 const RETIRED = 'sb:retired';
 
 const OLD_SAMPLES = [
@@ -56,7 +60,7 @@ const FIRST = [
     to: '',
     photos: ['delhi-1', 'delhi-2'],
     notes:
-      'India’s capital, where Shah Jahan’s old walled city meets the wide avenues of New Delhi. India Gate stands at the end of Kartavya Path, a war memorial that fills with families and ice cream carts in the evening. The Red Fort and Chandni Chowk are across town, and the Taj Mahal in Agra is an easy day trip down the Yamuna Expressway.',
+      'The traffic is what stuck with me. I visited my relatives here and saw the monuments.',
   },
   {
     id: 'victoria-22',
@@ -70,7 +74,7 @@ const FIRST = [
     to: '',
     photos: ['kolkata-1', 'kolkata-2'],
     notes:
-      'The capital of West Bengal on the Hooghly, and India’s capital until 1911. The marble Victoria Memorial stands at the edge of the Maidan, and the steel Howrah Bridge carries the city across the river to Howrah station, one of the busiest in India. Trams still run, the College Street book market sprawls, and the sweets alone are worth the trip.',
+      'A bit crowded. I went to the Victoria Memorial, visited an old friend at home and had good food.',
   },
   {
     id: 'jaipur-30',
@@ -82,9 +86,9 @@ const FIRST = [
     lng: 75.7873,
     from: '2023-04-09',
     to: '',
-    photos: ['jaipur-1', 'jaipur-2'],
+    photos: ['jaipur-3', 'jaipur-4'],
     notes:
-      'The Pink City, capital of Rajasthan, founded in 1727 by Maharaja Sawai Jai Singh II and painted pink for the Prince of Wales in 1876. Hawa Mahal, the City Palace and the Jantar Mantar observatory sit inside the old walled city. Amber Fort rises on the hill above Maota Lake just outside town, its mirror work glowing in the evening light.',
+      'I saw Hawa Mahal and other monuments here, and had good Rajasthani food. I also went to Mount Abu and enjoyed it.',
   },
 ];
 
@@ -101,8 +105,8 @@ const PHOTO_SIZES = {
   'delhi-2': [1400, 1054],
   'kolkata-1': [1400, 1050],
   'kolkata-2': [1400, 689],
-  'jaipur-1': [1400, 836],
-  'jaipur-2': [1400, 1050],
+  'jaipur-3': [1400, 1061],
+  'jaipur-4': [1400, 1048],
 };
 
 function samplePhotos(trip) {
@@ -152,7 +156,12 @@ export async function refreshFirstNotes(list) {
       continue;
     }
     if (have && OLDER[t.id].includes(have.notes)) {
-      await putTrip({ ...have, notes: t.notes });
+      const swap = OLD_PHOTOS[t.id] === have.photos?.join();
+      await putTripsWithPhotos(
+        [{ ...have, notes: t.notes, photos: swap ? t.photos : have.photos }],
+        swap ? samplePhotos(t) : [],
+        swap ? have.photos : [],
+      );
       changed = true;
     }
   }
