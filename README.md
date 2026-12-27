@@ -65,7 +65,7 @@ the whole app is an open passport.
 - **quiet controls.** icon buttons that need an explanation show a tooltip on hover or keyboard focus, kept out of the way on touch.
 - **nothing jumps.** the primary fonts travel with the initial page, with metric-matched fallbacks for the rest. the tested layouts have no layout shift.
 - **ready from the first paint.** the header, footer and paper appear before javascript loads. on reload, a local preview keeps the stamps and page labels visible until the saved view is ready. previews stay in the current tab and are checked against the route, screen size, app version and saved trips.
-- **motion with a job.** the stamp you tap flies from the grid into its entry (and into the edit form), pages slide forward and back in the direction you are going, and the map has a short fade when its first tiles are drawn. the page stays steady on reload, and transitions respect reduced motion.
+- **motion.** the stamp you tap flies from the grid into its entry (and into the edit form), pages slide forward and back in the direction you are going, and the map has a short fade when its first tiles are drawn. the page stays steady on reload, and transitions respect reduced motion.
 
 ## the stack
 
