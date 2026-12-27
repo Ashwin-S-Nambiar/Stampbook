@@ -16,9 +16,14 @@ const OLDER = {
     'The Pink City, capital of Rajasthan. Amber Fort sits on the hill above Maota Lake, just outside the old city.',
     'The Pink City, capital of Rajasthan, founded in 1727 by Maharaja Sawai Jai Singh II and painted pink to welcome the Prince of Wales in 1876. The latticed windows of Hawa Mahal, the City Palace and the Jantar Mantar observatory all sit inside the old walled city. Amber Fort rises on the hill above Maota Lake just outside town, its courtyards and mirror work glowing in the evening light. The walled city is a UNESCO World Heritage Site.',
     'The Pink City, capital of Rajasthan, founded in 1727 by Maharaja Sawai Jai Singh II and painted pink for the Prince of Wales in 1876. Hawa Mahal, the City Palace and the Jantar Mantar observatory sit inside the old walled city. Amber Fort rises on the hill above Maota Lake just outside town, its mirror work glowing in the evening light.',
+    'I saw Hawa Mahal and other monuments here, and had good Rajasthani food. I also went to Mount Abu and enjoyed it.',
   ],
 };
-const OLD_PHOTOS = { 'jaipur-30': 'jaipur-1,jaipur-2' };
+const OLD_PHOTOS = {
+  'taj-3': ['delhi-1,delhi-2'],
+  'jaipur-30': ['jaipur-1,jaipur-2', 'jaipur-3,jaipur-4'],
+};
+const SIDE_TRIPS = { 'taj-3': 'agra-4', 'jaipur-30': 'abu-22' };
 const RETIRED = 'sb:retired';
 
 const OLD_SAMPLES = [
@@ -58,9 +63,22 @@ const FIRST = [
     lng: 77.2295,
     from: '2017-05-11',
     to: '',
-    photos: ['delhi-1', 'delhi-2'],
+    photos: ['delhi-2'],
     notes:
       'The traffic is what stuck with me. I visited my relatives here and saw the monuments.',
+  },
+  {
+    id: 'agra-4',
+    place: 'Agra',
+    region: 'Uttar Pradesh',
+    country: 'India',
+    cc: 'in',
+    lat: 27.1751,
+    lng: 78.0421,
+    from: '2017-05-13',
+    to: '',
+    photos: ['agra-1'],
+    notes: 'A short trip from Delhi to see the Taj Mahal, then back to Delhi.',
   },
   {
     id: 'victoria-22',
@@ -86,9 +104,22 @@ const FIRST = [
     lng: 75.7873,
     from: '2023-04-09',
     to: '',
-    photos: ['jaipur-3', 'jaipur-4'],
+    photos: ['jaipur-3'],
     notes:
-      'I saw Hawa Mahal and other monuments here, and had good Rajasthani food. I also went to Mount Abu and enjoyed it.',
+      'I saw Hawa Mahal and other monuments here, and had good Rajasthani food.',
+  },
+  {
+    id: 'abu-22',
+    place: 'Mount Abu',
+    region: 'Rajasthan',
+    country: 'India',
+    cc: 'in',
+    lat: 24.5926,
+    lng: 72.7156,
+    from: '2023-04-11',
+    to: '',
+    photos: ['abu-1'],
+    notes: 'I came here from Jaipur and enjoyed it, then went back to Jaipur.',
   },
 ];
 
@@ -100,22 +131,22 @@ function seeded() {
   }
 }
 
-const PHOTO_SIZES = {
-  'delhi-1': [1400, 1033],
-  'delhi-2': [1400, 1054],
-  'kolkata-1': [1400, 1050],
-  'kolkata-2': [1400, 689],
-  'jaipur-3': [1400, 1061],
-  'jaipur-4': [1400, 1048],
+const PHOTOS = {
+  'delhi-2': { file: 'delhi-2', w: 1400, h: 1054 },
+  'agra-1': { file: 'delhi-1', w: 1400, h: 1033 },
+  'kolkata-1': { file: 'kolkata-1', w: 1400, h: 1050 },
+  'kolkata-2': { file: 'kolkata-2', w: 1400, h: 689 },
+  'jaipur-3': { file: 'jaipur-3', w: 1400, h: 1061 },
+  'abu-1': { file: 'jaipur-4', w: 1400, h: 1048 },
 };
 
 function samplePhotos(trip) {
-  return trip.photos.map((name) => {
-    const [w, h] = PHOTO_SIZES[name];
+  return trip.photos.map((id) => {
+    const { file, w, h } = PHOTOS[id];
     return {
-      id: name,
+      id,
       trip: trip.id,
-      source: `/samples/${name}.jpg`,
+      source: `/samples/${file}.jpg`,
       w,
       h,
       at: 1,
@@ -146,24 +177,37 @@ async function rebuild(t, have) {
   );
 }
 
+async function addSideTrip(list, have) {
+  const t = FIRST.find((x) => x.id === SIDE_TRIPS[have.id]);
+  if (!t || list.some((x) => x.id === t.id)) return;
+  await putTripsWithPhotos(
+    [{ ...t, created: have.created, updated: Date.now() }],
+    samplePhotos(t),
+  );
+}
+
 export async function refreshFirstNotes(list) {
   let changed = false;
   for (const t of FIRST) {
     const have = list.find((x) => x.id === t.id);
-    if (have && RENAMED[t.id] === have.place) {
+    if (!have) continue;
+    if (RENAMED[t.id] === have.place) {
       await rebuild(t, have);
+      await addSideTrip(list, have);
       changed = true;
       continue;
     }
-    if (have && OLDER[t.id].includes(have.notes)) {
-      const swap = OLD_PHOTOS[t.id] === have.photos?.join();
-      await putTripsWithPhotos(
-        [{ ...have, notes: t.notes, photos: swap ? t.photos : have.photos }],
-        swap ? samplePhotos(t) : [],
-        swap ? have.photos : [],
-      );
-      changed = true;
-    }
+    const old = OLDER[t.id]?.includes(have.notes);
+    if (!old && have.notes !== t.notes) continue;
+    const swap = OLD_PHOTOS[t.id]?.includes(have.photos?.join());
+    if (!old && !swap) continue;
+    await putTripsWithPhotos(
+      [{ ...have, notes: t.notes, photos: swap ? t.photos : have.photos }],
+      swap ? samplePhotos(t) : [],
+      swap ? have.photos : [],
+    );
+    if (swap) await addSideTrip(list, have);
+    changed = true;
   }
   return changed;
 }

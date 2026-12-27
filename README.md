@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://stampbook.ashwin.co.in">
-    <img src="./docs/screenshots/Stampbook.webp" width="100%" alt="stampbook on desktop: an open navy passport with a map of north india and its pins on the left page, and red, blue and green ink stamps for delhi, kolkata and jaipur on the right page">
+    <img src="./docs/screenshots/Stampbook.webp" width="100%" alt="stampbook on desktop: an open navy passport with a map of north india and its pins on the left page, and red, blue and green ink stamps for delhi, agra, kolkata, jaipur and mount abu on the right page">
   </a>
 </p>
 
@@ -23,7 +23,7 @@ it used to be called travel journal and lived at travel.ashwin.co.in, with three
 ## what it does
 
 <p align="center">
-  <img src="./docs/screenshots/Stampbook-2.webp" width="32%" alt="stampbook on a phone: a map of north india with three pins above three ink stamps and a space for the next trip">
+  <img src="./docs/screenshots/Stampbook-2.webp" width="32%" alt="stampbook on a phone: a map of north india with five pins above five ink stamps and a space for the next trip">
   &nbsp;
   <img src="./docs/screenshots/Stampbook-3.webp" width="32%" alt="a trip entry on a phone: delhi with its round red stamp, the date and the notes, under a map zoomed in to new delhi">
   &nbsp;
@@ -46,7 +46,7 @@ it used to be called travel journal and lived at travel.ashwin.co.in, with three
 - **kept on your device.** your trips and the photos you add live in indexeddb in your browser. nothing is uploaded.
 - **backups.** save everything, photos too, as one file, and restore it on another device.
 - **undo.** remove a stamp and you get a few seconds to take it back.
-- **three stamps to start.** the passport opens with three of my own trips, delhi, kolkata and jaipur, so it is never blank. their bundled photos load when you open an entry, so they do not hold up the stamps or map. remove them and they stay gone.
+- **five stamps to start.** the passport opens with my own trips to delhi, agra, kolkata, jaipur and mount abu, so it is never blank. their bundled photos load when you open an entry, so they do not hold up the stamps or map. remove them and they stay gone.
 - **sounds.** a page turn, a thud for a new stamp, a shutter for photos and small ticks for taps. made with the web audio api, quiet under the ios silent switch, and mute from the menu.
 - **keys.** `n` for a new stamp, `←` `→` to turn pages, `esc` to close photos.
 - **a 404 with no entry**, and every view sets its own page title.
